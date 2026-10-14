@@ -10,9 +10,6 @@
 		"typescript": "^7.0"
 	},
 	"description": "Apply reusable mixins to your classes effortlessly with the @Uses decorator",
-	"devDependencies": {
-		"@types/node": "^24.10"
-	},
 	"engines": {
 		"node": ">=24"
 	},
@@ -51,5 +48,5 @@
 		"build": "tsc",
 		"test": "npm run build && node --test --test-isolation=none test/*.test.js"
 	},
-	"version": "0.3.0"
+	"version": "0.3.1"
 }
