@@ -222,7 +222,7 @@ usesOf(new Customer())  // [AddressMixin, AuditableMixin]
 usesOf(Customer, true)  // same mixins, unwrapped from internal helper classes
 ```
 
-### `function Super<T extends object>(self: object): T`
+### `function Super<T extends object>(self: object, mixin?: Type): T`
 
 Helper to access the **previous implementation** of methods when mixins
 override them.
@@ -233,6 +233,8 @@ be used as the "super" implementation for the current context.
 Parameters:
 
 - `self: object` — the current `this` value inside the overriding method.
+- `mixin?: Type` — the mixin containing the overriding method. Pass it when instances may come from a subclass
+  so the lookup starts below the class where the mixin was applied.
 
 Returns:
 

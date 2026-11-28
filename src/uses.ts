@@ -4,9 +4,20 @@ import { Type }           from '@itrocks/class-type'
 import { decorate }       from '@itrocks/decorator/class'
 import { ownDecoratorOf } from '@itrocks/decorator/class'
 
-export function Super<T extends object>(self: object): T
+export function Super<T extends object>(self: object, mixin?: Type): T
 {
-	return Object.getPrototypeOf(Object.getPrototypeOf(self))
+	let prototype = Object.getPrototypeOf(self)
+	if (mixin) {
+		while (prototype) {
+			const type = Object.getOwnPropertyDescriptor(prototype, 'constructor')?.value
+			if (type && usesOf(type).includes(mixin)) break
+			prototype = Object.getPrototypeOf(prototype)
+		}
+		if (!prototype) {
+			throw new TypeError('Mixin ' + mixin.name + ' is not applied to this object')
+		}
+	}
+	return Object.getPrototypeOf(prototype)
 }
 
 function uses<T extends Type>(target: T, mixins: Type[]): T
