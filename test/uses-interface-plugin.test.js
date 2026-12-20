@@ -5,12 +5,14 @@ const { writeFileSync }        = require('node:fs')
 const { tmpdir }               = require('node:os')
 const { join }                 = require('node:path')
 const { test }                 = require('node:test')
-const { API }                  = require('typescript/unstable/sync')
-const { isClassDeclaration }   = require('typescript/unstable/ast')
-const { isExportAssignment }   = require('typescript/unstable/ast')
-const { isImportDeclaration }  = require('typescript/unstable/ast')
-const { isInterfaceDeclaration } = require('typescript/unstable/ast')
-const { SyntaxKind }           = require('typescript/unstable/ast')
+const legacy                   = require('typescript/package.json').version.startsWith('7.0.')
+const prefix                   = legacy ? 'typescript/unstable' : 'typescript'
+const { API }                  = require(prefix + '/sync')
+const { isClassDeclaration }   = require(prefix + '/ast')
+const { isExportAssignment }   = require(prefix + '/ast')
+const { isImportDeclaration }  = require(prefix + '/ast')
+const { isInterfaceDeclaration } = require(prefix + '/ast')
+const { SyntaxKind }           = require(prefix + '/ast')
 const usesInterfacePlugin      = require('../cjs/uses-interface-plugin.js').default
 
 test('adds mixin imports and an interface to a default class declaration', () =>
@@ -29,7 +31,9 @@ test('adds mixin imports and an interface to a default class declaration', () =>
 		writeFileSync(declarationName, 'export default class CustomClass {}\n')
 
 		const api      = new API({ cwd: directory })
-		const snapshot = api.updateSnapshot({ openFiles: [sourceFileName, declarationName] })
+		const snapshot = legacy
+			? api.updateSnapshot({ openFiles: [sourceFileName, declarationName] })
+			: api.createSnapshot({ openFiles: [sourceFileName, declarationName] })
 
 		try {
 			const sourceProject = snapshot.getDefaultProjectForFile(sourceFileName)
@@ -75,7 +79,9 @@ test('adds mixin imports and an interface to a default class declaration', () =>
 			assert.ok(exportAssignment)
 			assert.equal(exportAssignment.expression.text, 'CustomClass')
 
-			const output = sourceProject.emitter.printNode(result)
+			const output = legacy
+				? sourceProject.emitter.printNode(result)
+				: api.printer.printNode(result)
 			assert.match(output, /import DefaultMixin from ['"]\.\/default-mixin['"];/)
 			assert.match(output, /import \{ NamedMixin \} from ['"]\.\/named-mixin['"];/)
 			assert.match(output, /import \{ ZedMixin \} from ['"]\.\/named-mixin['"];/)

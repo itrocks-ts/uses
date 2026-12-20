@@ -1,15 +1,24 @@
 import { type ClassDeclaration as ASTClassDeclaration } from '@itrocks/ast'
-import { parse }                 from '@itrocks/ast'
-import { type ClassDeclaration } from 'typescript/unstable/ast'
-import { isClassDeclaration }    from 'typescript/unstable/ast'
-import { isImportDeclaration }   from 'typescript/unstable/ast'
-import { isNamedImports }        from 'typescript/unstable/ast'
-import { type ModifierLike }     from 'typescript/unstable/ast'
-import { type SourceFile }       from 'typescript/unstable/ast'
-import { type Statement }        from 'typescript/unstable/ast'
-import { SyntaxKind }            from 'typescript/unstable/ast'
-import { TokenFlags }            from 'typescript/unstable/ast'
-import * as factory              from 'typescript/unstable/ast/factory'
+import { parse }                                        from '@itrocks/ast'
+import { type ClassDeclaration }                        from './typescript'
+import { factory }                                      from './typescript'
+import { isClassDeclaration }                           from './typescript'
+import { isImportDeclaration }                          from './typescript'
+import { isNamedImports }                               from './typescript'
+import { type ModifierLike }                            from './typescript'
+import { type SourceFile }                              from './typescript'
+import { type Statement }                               from './typescript'
+import { SyntaxKind }                                   from './typescript'
+import { TokenFlags }                                   from './typescript'
+
+interface CompilerSourceFile
+{
+	endOfFileToken:    unknown
+	fileName:          string
+	isDeclarationFile: boolean
+	statements:        readonly unknown[]
+	text:              string
+}
 
 class UpdateOptions
 {
@@ -193,7 +202,8 @@ export default () => function transformer()
 		return result
 	}
 
-	return (sourceFile: SourceFile) => sourceFile.isDeclarationFile
-		? visitDeclarationFile(sourceFile)
-		: visitSourceFile(sourceFile)
+	return <T extends CompilerSourceFile>(sourceFile: T): T => {
+		const node = sourceFile as unknown as SourceFile
+		return (node.isDeclarationFile ? visitDeclarationFile(node) : visitSourceFile(node)) as unknown as T
+	}
 }

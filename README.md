@@ -148,7 +148,7 @@ The package ships a small TypeScript transformer under
 necessary, adjusts default exports in declaration files.
 
 This is useful when you distribute `.d.ts` files and want consumers to see the
-full mixed‑in shape of your classes.
+full mixed‑in shape of your classes. The plugin supports the TypeScript 7.0 and 7.1 compiler APIs.
 
 `tsconfig.json` example:
 
