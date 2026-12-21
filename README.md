@@ -177,7 +177,9 @@ class. The resulting class:
 - inherits all instance methods and properties from each mixin (including
   those defined on parent classes of the mixin),
 - calls each mixin constructor logic once from the target constructor,
-- records the list of mixins so that `usesOf()` can retrieve it later.
+- records the list of mixins so that `usesOf()` can retrieve it later,
+- registers class and prototype metadata sources with `@itrocks/decorator`, so its readers and integrations inherit
+  arbitrary mixin metadata, including fields without a prototype member, without constructing extra instances.
 
 Parameters:
 
@@ -192,6 +194,9 @@ Usage notes:
 
 - You can stack several `@Uses()` decorators on the same class; mixins from
   all decorators are combined.
+- Metadata lookups through `@itrocks/decorator` follow the target, then mixins in reverse declaration order,
+  then ordinary ancestors. Nested mixins and later metadata registrations are visible. Explicit target metadata
+  takes precedence. Native `Reflect.getMetadata` follows only ordinary inheritance.
 - The order of mixins matters when they override the same method or property:
   the last one wins.
 - For best type inference, declare an `interface` that extends all mixins and

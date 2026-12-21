@@ -1,8 +1,9 @@
-import { baseType }       from '@itrocks/class-type'
-import { ObjectOrType }   from '@itrocks/class-type'
-import { Type }           from '@itrocks/class-type'
-import { decorate }       from '@itrocks/decorator/class'
-import { ownDecoratorOf } from '@itrocks/decorator/class'
+import { baseType }        from '@itrocks/class-type'
+import { ObjectOrType }    from '@itrocks/class-type'
+import { Type }            from '@itrocks/class-type'
+import { decorate }        from '@itrocks/decorator/class'
+import { ownDecoratorOf }  from '@itrocks/decorator/class'
+import { inheritMetadata } from '@itrocks/decorator/metadata'
 
 const previousMixins = new WeakMap<Type, Map<Type, object>>()
 
@@ -67,6 +68,10 @@ function uses<T extends Type>(target: T, mixins: Type[]): T
 			writable:     true
 		})
 	}
+
+	const sources = [...mixins].reverse()
+	inheritMetadata(builtTarget, sources)
+	inheritMetadata(builtTarget.prototype, sources.map(source => source.prototype))
 
 	return builtTarget
 }
