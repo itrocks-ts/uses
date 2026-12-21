@@ -4,13 +4,19 @@ import { Type }           from '@itrocks/class-type'
 import { decorate }       from '@itrocks/decorator/class'
 import { ownDecoratorOf } from '@itrocks/decorator/class'
 
+const previousMixins = new WeakMap<Type, Map<Type, object>>()
+
 export function Super<T extends object>(self: object, mixin?: Type): T
 {
 	let prototype = Object.getPrototypeOf(self)
 	if (mixin) {
 		while (prototype) {
 			const type = Object.getOwnPropertyDescriptor(prototype, 'constructor')?.value
-			if (type && usesOf(type).includes(mixin)) break
+			if (type && usesOf(type).includes(mixin)) {
+				const previous = previousMixins.get(type)?.get(mixin)
+				if (previous) return previous as T
+				break
+			}
 			prototype = Object.getPrototypeOf(prototype)
 		}
 		if (!prototype) {
@@ -30,7 +36,17 @@ function uses<T extends Type>(target: T, mixins: Type[]): T
 		}
 	})()
 
+	const previous = new Map<Type, object>()
+	previousMixins.set(builtTarget, previous)
+
 	for (const mixin of mixins) {
+		const snapshot = Object.create(target.prototype)
+		for (const [name, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(builtTarget.prototype))) {
+			if (name === 'constructor') continue
+			Object.defineProperty(snapshot, name, descriptor)
+		}
+		previous.set(mixin, snapshot)
+
 		const already = ['constructor']
 		let   proto   = mixin.prototype
 		while (proto.constructor !== Object) {

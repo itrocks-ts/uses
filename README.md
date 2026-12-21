@@ -122,7 +122,7 @@ class LoggingMixin {
 
 class TimedLoggingMixin {
   log(message: string) {
-    const parent = Super<LoggingMixin>(this)
+    const parent = Super<LoggingMixin>(this, TimedLoggingMixin)
     return parent.log.call(this, `[${new Date().toISOString()}] ${message}`)
   }
 }
@@ -137,7 +137,7 @@ class Service {
 new Service().doWork()
 ```
 
-Here `Super<LoggingMixin>(this)` gives access to the previous implementation of
+Here `Super<LoggingMixin>(this, TimedLoggingMixin)` gives access to the previous implementation of
 `log()` so that the mixin can decorate it.
 
 ### Enriching declaration files with the TypeScript plugin
@@ -234,7 +234,8 @@ Parameters:
 
 - `self: object` — the current `this` value inside the overriding method.
 - `mixin?: Type` — the mixin containing the overriding method. Pass it when instances may come from a subclass
-  so the lookup starts below the class where the mixin was applied.
+  or several mixins override the same method in one `Uses` declaration. It selects the implementation immediately
+  before that mixin. Without this argument, the helper returns the parent of the instance's immediate prototype.
 
 Returns:
 
